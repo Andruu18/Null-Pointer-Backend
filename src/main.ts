@@ -1,6 +1,13 @@
+import { connectDB } from "./config/connetcDB";
 import express from "express";
 import { userRouter } from "./Routes/User.Route";
 import { groupRouter } from "./Routes/Group.Route";
+
+
+const port = Number(process.env.PORT) || 3001;
+
+
+connectDB();
 
 const app = express();
 
@@ -12,7 +19,7 @@ app.get("/", (req, res) => {
   res.send("Hola mundo");
 });
 
-const PORT = 3000;
+const PORT = port;
 
 app.listen(PORT, () => {
   console.log(`Server corriendo en http://localhost:${PORT}`);
