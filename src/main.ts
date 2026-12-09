@@ -1,4 +1,4 @@
-import { connectDB } from "./Config/ConnetcDB";
+import { connectDB } from "./config/connetcDB";
 import express from "express";
 
 
