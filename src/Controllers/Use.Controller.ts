@@ -18,6 +18,15 @@ const userControllers = {
       res.status(500).json({ message: "No se pudo crear el usuario" });
     }
   },
+  list: async (_req: Request, res: Response) => {
+  try {
+    const users = await userUseCases.list();
+    res.status(200).json(users);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "No se pudieron obtener los usuarios" });
+  }
+},
   checkCredentials: async (req: Request, res: Response) => {
     try {
       const user = await userUseCases.checkCredentials({

@@ -20,6 +20,9 @@ const userUseCases = {
     }
     return userExists;
   },
+  list: async () => {
+  return await userServices.list();
+},
   getProfile: async (id: string) => {
     if (!isValidObjectId(id)) {
       throw new Error("USER-NOT-FOUND");

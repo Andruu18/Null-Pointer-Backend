@@ -5,13 +5,16 @@ const membershipsServices = {
     await MembershipModel.create(membership);
   },
   listActiveByUser: async (user: string) => {
-    return await MembershipModel.find({
-      user,
-      status: StatusMembership.Active,
+  return await MembershipModel.find({
+    user,
+    status: StatusMembership.Active,
+  })
+    .populate({
+      path: "group",
+      populate: { path: "createdBy", select: "name lastname role" },
     })
-      .populate("group")
-      .sort({ createdAt: -1 });
-  },
+    .sort({ createdAt: -1 });
+},
 };
 
 export { membershipsServices };

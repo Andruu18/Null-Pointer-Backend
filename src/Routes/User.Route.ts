@@ -18,6 +18,7 @@ userRouter.post(
   validator,
   userControllers.checkCredentials,
 );
-userRouter.get("/me", verifyToken, userControllers.getProfile);
+userRouter.get("/:id", verifyToken, userControllers.getProfile);
+userRouter.get("/", userControllers.list);
 
 export { userRouter };

@@ -6,8 +6,8 @@ dotenv.config();
 let connectionPromise: ReturnType<typeof mongoose.connect> | null = null;
 
 async function connectDB() {
-  const mongoUri = process.env.MONGO_URI;
-  if (!mongoUri) throw new Error("MONGO_URI no está configurada");
+  const mongoUri = process.env.MONGO_URL;
+  if (!mongoUri) throw new Error("MONGO_URL no está configurada");
 
   if (mongoose.connection.readyState === 1) return mongoose;
 
