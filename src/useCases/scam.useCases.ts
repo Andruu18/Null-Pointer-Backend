@@ -4,6 +4,7 @@ import {
   scamAnalysisSchema,
 } from "../schemas/scamAnalysis.schema";
 import { geminiServices } from "../services/gemini.service";
+import { scamAnalysisServices } from "../services/scamAnalysis.service";
 
 // Instrucciones fijas para la IA (el "prompt de sistema").
 // Van separadas del mensaje del usuario para que el mensaje no pueda cambiarlas.
@@ -21,8 +22,17 @@ Reglas:
 const DISCLAIMER =
   "Este análisis es orientativo y puede equivocarse. Ante la duda, no respondas y consultá por un canal oficial o con tu familia.";
 
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
 const scamUseCases = {
-  analyze: async (message: string) => {
+  analyze: async (userId: string, message: string) => {
+    // 0. Límite de consultas: cada análisis cuesta una llamada a la IA,
+    //    así que cada usuario tiene un máximo por día (últimas 24 horas)
+    const dailyLimit = Number(process.env.SCAM_DAILY_LIMIT) || 10;
+    const since = new Date(Date.now() - ONE_DAY_MS);
+    const usedToday = await scamAnalysisServices.countByUserSince(userId, since);
+    if (usedToday >= dailyLimit) throw new Error("SCAM-DAILY-LIMIT");
+
     // 1. Ocultar datos sensibles ANTES de que el texto salga del servidor
     const { maskedText, found } = maskSensitiveData(message);
 
@@ -44,6 +54,10 @@ const scamUseCases = {
     // 4. Validar con Zod que tenga exactamente la forma esperada
     const validation = scamAnalysisSchema.safeParse(json);
     if (!validation.success) throw new Error("AI-INVALID-RESPONSE");
+
+    // 5. Guardar solo el resultado (nunca el mensaje): sirve de historial
+    //    y de contador para el límite diario
+    await scamAnalysisServices.create({ user_id: userId, ...validation.data });
 
     return {
       ...validation.data,
