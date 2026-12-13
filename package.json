@@ -7,8 +7,8 @@
     "dev": "ts-node-dev --respawn --transpile-only src/main.ts",
     "build": "tsc",
     "start": "node dist/main.js",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "test": "vitest run --dir src",
+    "test:watch": "vitest --dir src"
   },
   "keywords": [],
   "author": "",
